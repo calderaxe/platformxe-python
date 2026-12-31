@@ -1,0 +1,533 @@
+{
+  "comment": [
+    "Shared examples of verifyAppAction in the PlatformXe TypeScript, Python and Go SDKs: an APP_ACTION request as PlatformXe signs it, and what a receiver must answer. The secrets are made up: never use them.",
+    "X-Caldera-Signature = \"sha256=\" + hex(HMAC-SHA256(secret, timestamp + \".\" + body)), over the bytes of the body as they arrived. nowSec is the time to check at. expect has the deliveryId read from the body, or the code of the refusal."
+  ],
+  "nowSec": 1798624800,
+  "vectors": [
+    {
+      "name": "a request of PlatformXe",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "header names in lower case",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "x-caldera-signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "x-caldera-timestamp": "1798624800",
+        "x-caldera-delivery-id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "two secrets during a rotation, signed with the second",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001",
+        "whsec_example_only_never_a_real_secret_0002"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=92fc8c1da39e9fdfc6fc21f0b3b0f5af24e552ce3c5ba3c7cb9444a50111db23",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "an empty secret beside the right one",
+      "secrets": [
+        "",
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "signed 300 seconds ago",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=2d4bd54f7243b163d58d18d940056ef5ceef554980f699a0e9cb84d512536cdb",
+        "X-Caldera-Timestamp": "1798624500",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "signed 300 seconds ahead",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=00fc593cec072a24a4c28eeff45554a8e58e5534d0b059a68db699d01b36f5ee",
+        "X-Caldera-Timestamp": "1798625100",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "spaces around the timestamp",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": " 1798624800 ",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "another delivery id in the header: the signed body has the right one",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "forged:9"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "no delivery id in the header",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "deliveryId": "wrn_8f2c:0"
+      }
+    },
+    {
+      "name": "no signature",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISSING"
+      }
+    },
+    {
+      "name": "no timestamp",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISSING"
+      }
+    },
+    {
+      "name": "a timestamp that is a word",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "now",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "BAD_TIMESTAMP"
+      }
+    },
+    {
+      "name": "a timestamp with a sign",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "+1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "BAD_TIMESTAMP"
+      }
+    },
+    {
+      "name": "a timestamp with a fraction",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800.0",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "BAD_TIMESTAMP"
+      }
+    },
+    {
+      "name": "a timestamp in digits that are not 0 to 9",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "١٧٩٨٦٢٤٨٠٠",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "BAD_TIMESTAMP"
+      }
+    },
+    {
+      "name": "a timestamp of twenty digits",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "99999999999999999999",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "BAD_TIMESTAMP"
+      }
+    },
+    {
+      "name": "signed 301 seconds ago",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=9a557980bcf93a04d941b609d232100238a9f4152cac97c2fedf02a72faccfc4",
+        "X-Caldera-Timestamp": "1798624499",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "STALE"
+      }
+    },
+    {
+      "name": "signed 301 seconds ahead",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=6f76e73df4a33cfda09133ff97b3fbbcb243590fe4cee05a04ac4432d8a5f354",
+        "X-Caldera-Timestamp": "1798625101",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "STALE"
+      }
+    },
+    {
+      "name": "another secret",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=92fc8c1da39e9fdfc6fc21f0b3b0f5af24e552ce3c5ba3c7cb9444a50111db23",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "one changed character in the body",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":950000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "the same JSON written another way",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\n  \"contractVersion\": 1,\n  \"deliveryId\": \"wrn_8f2c:0\",\n  \"ruleCode\": \"large-order\",\n  \"executionId\": \"wrn_8f2c\",\n  \"event\": {\n    \"id\": \"cee_4kd8\",\n    \"idempotencyKey\": \"order-1001-paid\",\n    \"name\": \"acme.order.paid\",\n    \"version\": \"1.0.0\",\n    \"time\": \"2026-12-30T10:00:00.000Z\",\n    \"subject\": {\n      \"entityType\": \"order\",\n      \"entityId\": \"ord_1001\"\n    },\n    \"data\": {\n      \"total\": 750000\n    }\n  },\n  \"action\": \"notify-desk\",\n  \"params\": {\n    \"note\": \"Ọṣun, ₦750,000 paid 🎉\"\n  },\n  \"customerRef\": null,\n  \"chainDepth\": 0\n}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "a timestamp other than the signed one",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624799",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "a signature without sha256=",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "a signature in capitals",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491C2E1E184FD0BF6A01D75EE1A86F9D375740D5D051FCCD7BB6E5ED76A4C805",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "half a signature",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "a signature with a letter that is not ASCII",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=491c2e1e184fd0bf6a01d75ee1a86f9d375740d5d051fccd7bb6e5ed76a4c80é",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "MISMATCH"
+      }
+    },
+    {
+      "name": "an ordinary webhook event of the same endpoint",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=fc81bbdc0b6a0712ec69f9d9790b455e633055603664d963dfe80ef77df8a3c5",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"event\":\"order.paid\",\"event_id\":\"evt_1\",\"timestamp\":1798624800,\"data\":{}}",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "a later contract version",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=ace5f0bedf150296f79c9419987f5f238ef7706d31766768a66419ed37c3abb2",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":2,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "a contract version that is not a number",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=7d0b9b38ac49e1cc5ef9a6b029d09e23cbbebb99bf22b533382a595033cdc005",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":true,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "no delivery id in the body",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=d88aba88349d05cc26b89ec19cea9093182cbeea1bb253a75a0984980d3a9758",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"action\":\"notify-desk\",\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "no action in the body",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=56a1f5beb315439b9d7f7d17ffa5a56eba0f310e54da35415897cffea827d591",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "{\"contractVersion\":1,\"deliveryId\":\"wrn_8f2c:0\",\"ruleCode\":\"large-order\",\"executionId\":\"wrn_8f2c\",\"event\":{\"id\":\"cee_4kd8\",\"idempotencyKey\":\"order-1001-paid\",\"name\":\"acme.order.paid\",\"version\":\"1.0.0\",\"time\":\"2026-12-30T10:00:00.000Z\",\"subject\":{\"entityType\":\"order\",\"entityId\":\"ord_1001\"},\"data\":{\"total\":750000}},\"params\":{\"note\":\"Ọṣun, ₦750,000 paid 🎉\"},\"customerRef\":null,\"chainDepth\":0}",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "a list",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=a1878ddd0623b5e3e4fe40347a546214a09a27d81b792fcf5f27944ebc74d50d",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "[]",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "null",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=5148c16f83f508b2d64fa7a006e97a4801953e79b621f15fb7b445189ca42711",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "null",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "text that is not JSON",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=e9234f3bc21891061fb33e9d1aaddb652bd9de8754484c28c9bbafed3e73d105",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "hello",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    },
+    {
+      "name": "an empty body",
+      "secrets": [
+        "whsec_example_only_never_a_real_secret_0001"
+      ],
+      "headers": {
+        "X-Caldera-Signature": "sha256=4d3928aa3c5db224c0a34d865ae9bc012cde0131dd7d20858a8afee21cee3601",
+        "X-Caldera-Timestamp": "1798624800",
+        "X-Caldera-Delivery-Id": "wrn_8f2c:0"
+      },
+      "body": "",
+      "expect": {
+        "code": "NOT_APP_ACTION"
+      }
+    }
+  ]
+}
